@@ -1,0 +1,31 @@
+,percent_of_runs
+worst radius,83.8
+worst smoothness,69.5
+mean texture,64.8
+worst concavity,55.2
+worst texture,55.2
+fractal dimension error,50.5
+texture error,49.5
+mean compactness,47.6
+compactness error,46.7
+mean symmetry,44.8
+perimeter error,44.8
+concave points error,43.8
+mean fractal dimension,43.8
+worst symmetry,42.9
+area error,41.0
+worst concave points,33.3
+symmetry error,32.4
+mean smoothness,29.5
+mean radius,28.6
+mean concave points,27.6
+mean perimeter,26.7
+radius error,25.7
+smoothness error,25.7
+worst area,24.8
+concavity error,22.9
+worst fractal dimension,22.9
+worst compactness,21.9
+mean area,11.4
+mean concavity,4.8
+worst perimeter,1.0
