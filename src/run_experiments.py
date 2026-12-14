@@ -34,6 +34,13 @@ def build_configs(base: GAParams) -> dict:
         "mut0.01": replace(base, mutation=0.01),
         "mut0.10": replace(base, mutation=0.10),
         "decay": replace(base, mutation="decay"),
+        "pop10": replace(base, pop_size=10),
+        "pop40": replace(base, pop_size=40),
+        "elite0": replace(base, elitism=0),
+        "elite4": replace(base, elitism=4),
+        "mu_plus_lambda": replace(base, survivor="mu_plus_lambda"),
+        "beta0.001": replace(base, beta=0.001),
+        "beta0.05": replace(base, beta=0.05),
     }
 
 
@@ -85,13 +92,15 @@ def main() -> None:
     for cid, g in df.groupby("config", sort=False):
         p = configs[cid]
         row = {"config": cid, "selection": p.selection, "crossover": p.crossover,
-               "mutation": p.mutation, "runs": len(g)}
+               "mutation": p.mutation, "pop_size": p.pop_size,
+               "elitism": p.elitism, "survivor": p.survivor, "beta": p.beta, "runs": len(g)}
         for m, d in direction.items():
             best, worst = (g[m].max(), g[m].min()) if d == "max" else (g[m].min(), g[m].max())
             row.update({f"{m}_mean": g[m].mean(), f"{m}_std": g[m].std(),
                         f"{m}_best": best, f"{m}_worst": worst})
         summary.append(row)
-    summary.append({"config": "baseline_all_30", "selection": "-", "crossover": "-", "mutation": "-",
+    summary.append({"config": "baseline_all_30", "selection": "-", "crossover": "-", "mutation": "-", "pop_size": "-",
+                    "elitism": "-", "survivor": "-", "beta": "-",
                     "runs": 1, "test_acc_mean": base["test_acc"], "f1_mean": base["f1"],
                     "k_mean": base["k"], "reduction_pct_mean": base["reduction_pct"]})
     sdf = pd.DataFrame(summary)

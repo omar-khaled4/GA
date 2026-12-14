@@ -16,9 +16,17 @@ GROUPS: Dict[str, List[Tuple[str, str]]] = {
     "crossover": [("single", "Single-point"), ("two", "Two-point"), ("base", "Uniform")],
     "mutation": [("mut0.01", "0.01"), ("base", "0.05"), ("mut0.10", "0.10"),
                  ("decay", "Decay 0.10→0.01")],
+    "population": [("pop10", "10"), ("base", "20"), ("pop40", "40")],
+    "elitism": [("elite0", "0 (none)"), ("base", "2"), ("elite4", "4")],
+    "survivor": [("base", "Generational + elitism (E=2)"), ("mu_plus_lambda", "(μ+λ)")],
+    "beta": [("beta0.001", "0.001"), ("base", "0.01"), ("beta0.05", "0.05")],
 }
 TITLES = {"selection": "Selection strategy", "crossover": "Crossover operator",
-          "mutation": "Mutation rate"}
+          "mutation": "Mutation rate", "population": "Population size",
+          "elitism": "Elitism (E)", "survivor": "Survivor selection", "beta": "Penalty weight β"}
+DIVERSITY_GROUPS = ("mutation", "elitism", "population", "survivor")
+# beta changes the fitness scale, so its fitness curves are NOT comparable (boxplots only)
+NO_CONVERGENCE = ("beta",)
 
 
 def _hist(results, cid, key):
@@ -54,15 +62,15 @@ def boxplots(results: Dict, group: str, out: Path, baseline: Dict) -> None:
     fig.tight_layout(); fig.savefig(out / f"boxplots_{group}.png", dpi=200); plt.close(fig)
 
 
-def diversity(results: Dict, out: Path) -> None:
+def diversity(results: Dict, group: str, out: Path) -> None:
     plt.figure(figsize=(7, 4.5))
-    for cid, label in GROUPS["mutation"]:
+    for cid, label in GROUPS[group]:
         h = _hist(results, cid, "div_hist")
         plt.plot(np.arange(1, h.shape[1] + 1), h.mean(0), label=label)
-    plt.title("Population diversity vs generation (by mutation rate)")
+    plt.title(f"Population diversity vs generation (by {TITLES[group].lower()})")
     plt.xlabel("Generation"); plt.ylabel("Mean gene std-dev (0 = identical)")
-    plt.legend(title="Mutation rate"); plt.tight_layout()
-    plt.savefig(out / "diversity_mutation.png", dpi=200); plt.close()
+    plt.legend(title=TITLES[group]); plt.tight_layout()
+    plt.savefig(out / f"diversity_{group}.png", dpi=200); plt.close()
 
 
 def feature_frequency(results: Dict, out: Path) -> None:
@@ -78,8 +86,12 @@ def feature_frequency(results: Dict, out: Path) -> None:
 
 def make_all(results: Dict, out: Path, baseline: Dict, n_runs: int) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for g in GROUPS:
-        convergence(results, g, out, n_runs)
+    for g, members in GROUPS.items():
+        if not all(cid in results for cid, _ in members):
+            continue  # that experiment group has not been run
+        if g not in NO_CONVERGENCE:
+            convergence(results, g, out, n_runs)
         boxplots(results, g, out, baseline)
-    diversity(results, out)
+        if g in DIVERSITY_GROUPS:
+            diversity(results, g, out)
     feature_frequency(results, out)

@@ -52,6 +52,14 @@ class TestGA(unittest.TestCase):
         self.assertTrue(all(b >= a - 1e-12 for a, b in zip(res["best_hist"], res["best_hist"][1:])))
         self.assertGreaterEqual(sum(res["best_chromosome"]), 1)
 
+    def test_mu_plus_lambda_and_no_elitism_run(self):
+        X_train, *_ = get_prepared_data()
+        r = run_ga(X_train, X_train.iloc[:, 0] > X_train.iloc[:, 0].median(),
+                   GAParams(survivor="mu_plus_lambda", pop_size=6, generations=4), seed=2)
+        self.assertTrue(all(b >= a - 1e-12 for a, b in zip(r["best_hist"], r["best_hist"][1:])))
+        run_ga(X_train, X_train.iloc[:, 0] > X_train.iloc[:, 0].median(),
+               GAParams(elitism=0, pop_size=6, generations=3), seed=2)
+
     def test_all_selection_crossover_combinations_run(self):
         X_train, *_ = get_prepared_data()
         for sel in ("tournament", "roulette"):

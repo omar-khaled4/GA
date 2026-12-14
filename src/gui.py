@@ -42,7 +42,7 @@ class App(tk.Tk):
             "path": str(DATA_PATH), "test_size": "0.2", "selection": "tournament",
             "crossover": "uniform", "mutation": "0.05", "pop": "20", "gens": "25",
             "runs": "5", "alpha": "1.0", "beta": "0.01", "tk": "3", "elite": "2",
-            "cxrate": "0.8", "seed": "0"}.items()}
+            "cxrate": "0.8", "seed": "0", "survivor": "generational"}.items()}
         self._build()
         self.after(100, self._poll)
 
@@ -65,7 +65,8 @@ class App(tk.Tk):
         p = ttk.LabelFrame(left, text="2. GA parameters", padding=6); p.pack(fill="x", pady=6)
         rows = [("Selection", "selection", ["tournament", "roulette"]),
                 ("Crossover", "crossover", list(CROSSOVERS)),
-                ("Mutation rate", "mutation", ["0.01", "0.05", "0.10", "decay"])]
+                ("Mutation rate", "mutation", ["0.01", "0.05", "0.10", "decay"]),
+                ("Survivor selection", "survivor", ["generational", "mu_plus_lambda"])]
         r = 0
         for label, key, vals in rows:
             ttk.Label(p, text=label).grid(row=r, column=0, sticky="w")
@@ -73,7 +74,7 @@ class App(tk.Tk):
             r += 1
         for label, key in [("Population size", "pop"), ("Generations", "gens"), ("Number of runs", "runs"),
                            ("Alpha (accuracy weight)", "alpha"), ("Beta (feature penalty)", "beta"),
-                           ("Tournament size k", "tk"), ("Elitism (E)", "elite"),
+                           ("Tournament size k", "tk"), ("Elitism E (generational only)", "elite"),
                            ("Crossover rate", "cxrate"), ("Seed", "seed")]:
             ttk.Label(p, text=label).grid(row=r, column=0, sticky="w")
             ttk.Entry(p, textvariable=self.vars[key], width=14).grid(row=r, column=1, pady=1)
@@ -132,7 +133,7 @@ class App(tk.Tk):
         p = GAParams(selection=v["selection"].get(), crossover=v["crossover"].get(),
                      mutation=v["mutation"].get().strip(), pop_size=int(v["pop"].get()),
                      generations=int(v["gens"].get()), crossover_rate=float(v["cxrate"].get()),
-                     elitism=int(v["elite"].get()), tournament_size=int(v["tk"].get()),
+                     elitism=int(v["elite"].get()), survivor=v["survivor"].get(), tournament_size=int(v["tk"].get()),
                      alpha=float(v["alpha"].get()), beta=float(v["beta"].get()))
         p.validate()
         return p
