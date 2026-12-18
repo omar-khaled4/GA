@@ -27,7 +27,7 @@ def bit_flip_mutation(chromosome: Sequence[int], rate: float, rng=random) -> Lis
 
 
 def linear_decay_rate(generation: int, n_generations: int,
-                      start: float = 0.10, end: float = 0.01) -> float:
+                    start: float = 0.10, end: float = 0.01) -> float:
     """Adaptive schedule: high rate early (explore), low rate late (refine)."""
     if n_generations <= 1:
         return start
